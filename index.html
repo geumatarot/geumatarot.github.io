@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>그마타로 · 그물에 걸리지 않는 마음</title>
+<meta name="description" content="AI 자동 풀이가 아닌, 1:1 실시간 그마타로 상담" />
+<style>
+  @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; background: #07090d; color: #f7f4ec;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow: hidden;
+  }
+  .phone-frame {
+    position: relative; width: 100%; max-width: 440px; height: 100dvh; margin: 0 auto;
+    overflow: hidden; background: #090c12;
+  }
+  .step {
+    position: absolute; inset: 0; opacity: 0; pointer-events: none;
+    transition: opacity 0.45s ease;
+  }
+  .step.active { opacity: 1; pointer-events: auto; }
+  .bg-img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top;
+  }
+  .vignette {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg,
+      rgba(6, 8, 13, 0.35) 0%,
+      rgba(6, 8, 13, 0.0) 30%,
+      rgba(6, 8, 13, 0.45) 58%,
+      rgba(6, 8, 13, 0.94) 84%,
+      rgba(6, 8, 13, 0.99) 100%);
+  }
+  .top-brand {
+    position: absolute; top: 20px; left: 20px; right: 20px; z-index: 3;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; letter-spacing: 0.14em; color: rgba(242, 224, 180, 0.88);
+    text-shadow: 0 2px 10px rgba(0,0,0,0.85);
+  }
+  .content-bottom {
+    position: absolute; left: 20px; right: 20px; bottom: 30px; z-index: 3;
+  }
+  .tag-line {
+    display: inline-block; font-size: 12px; color: #ebd197; letter-spacing: 0.08em;
+    margin-bottom: 8px; text-shadow: 0 2px 8px rgba(0,0,0,0.9);
+  }
+  .dialogue {
+    font-size: 20px; line-height: 1.48; font-weight: 500; color: #fffaf0;
+    margin-bottom: 18px; text-shadow: 0 2px 14px rgba(0,0,0,0.95);
+    word-break: keep-all;
+  }
+  .choice-btn {
+    width: 100%; text-align: left; padding: 15px 17px; margin-top: 10px;
+    border-radius: 14px; border: 1px solid rgba(235, 209, 151, 0.36);
+    background: rgba(14, 17, 24, 0.75); backdrop-filter: blur(10px);
+    color: #fbf7ee; font-size: 15px; font-weight: 500; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center;
+    transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+  }
+  .choice-btn:active { transform: scale(0.985); }
+  .choice-arrow { color: #ebd197; font-size: 16px; }
+  .primary-btn {
+    width: 100%; padding: 16px 20px; border-radius: 14px; border: none;
+    background: linear-gradient(135deg, #f3dc9e 0%, #d4af5a 100%);
+    color: #120f08; font-size: 16px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 8px 24px rgba(212, 175, 90, 0.28); margin-top: 12px;
+  }
+  .step3-wrap {
+    position: absolute; inset: 0; z-index: 3; overflow-y: auto;
+    background: #07090d;
+  }
+  .step3-hero {
+    position: relative; width: 100%; height: 290px; overflow: hidden;
+  }
+  .step3-hero img {
+    width: 100%; height: 100%; object-fit: cover; object-position: 75% 12%;
+  }
+  .step3-hero-fade {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(7,9,13,0.4) 0%, rgba(7,9,13,0.0) 35%, rgba(7,9,13,1) 100%);
+  }
+  .step3-body {
+    padding: 0 20px 32px; margin-top: -26px; position: relative; z-index: 2;
+  }
+  .menu-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 14px; }
+  .menu-card {
+    padding: 13px 15px; border-radius: 13px; cursor: pointer;
+    background: rgba(18, 22, 31, 0.9); border: 1px solid rgba(235, 209, 151, 0.24);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .menu-card.selected {
+    border-color: #f0d48a; background: rgba(42, 35, 22, 0.95);
+  }
+  .menu-name { font-size: 15px; font-weight: 600; color: #fffaf0; }
+  .menu-desc { font-size: 12px; color: rgba(247, 244, 236, 0.7); margin-top: 3px; }
+  .menu-price { font-size: 15px; font-weight: 700; color: #f0d48a; white-space: nowrap; margin-left: 10px; }
+  .note-text { font-size: 12px; color: rgba(247, 244, 236, 0.6); text-align: center; margin-top: 10px; }
+  .back-btn {
+    background: none; border: 1px solid rgba(235, 209, 151, 0.35); color: #ebd197;
+    padding: 5px 10px; border-radius: 99px; font-size: 11px; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="phone-frame">
+  <section id="step1" class="step active">
+    <img class="bg-img" src="assets/hero-open.png" alt="그마타로" />
+    <div class="vignette"></div>
+    <div class="top-brand">
+      <span>GEUMA TAROT</span>
+      <span>1:1 LIVE</span>
+    </div>
+    <div class="content-bottom">
+      <div class="tag-line">그물에 걸리지 않는 마음</div>
+      <div class="dialogue">안녕하세요, 그마타로입니다.<br/>지금 가장 무거운 마음은 어떤 쪽인가요?</div>
+      <button class="choice-btn" onclick="goStep(2, '재회 · 인연')">
+        <span>끊어진 인연, 상대방 속마음이 궁금해요</span>
+        <span class="choice-arrow">→</span>
+      </button>
+      <button class="choice-btn" onclick="goStep(2, '선택 · 방향')">
+        <span>선택의 기로에서 앞길을 비춰보고 싶어요</span>
+        <span class="choice-arrow">→</span>
+      </button>
+    </div>
+  </section>
+
+  <section id="step2" class="step">
+    <img class="bg-img" src="assets/hero-closed.png" alt="그마타로 집중" />
+    <div class="vignette"></div>
+    <div class="top-brand">
+      <button class="back-btn" onclick="goStep(1)">← 이전</button>
+      <span id="chosen-topic"></span>
+    </div>
+    <div class="content-bottom">
+      <div class="tag-line">고요한 직관의 시간</div>
+      <div class="dialogue">AI 자동 풀이가 아니라,<br/>지금 당신의 결에 맞춰 직접 카드를 펼칩니다.</div>
+      <button class="primary-btn" onclick="goStep(3)">
+        1:1 직접 상담 메뉴 보기 →
+      </button>
+    </div>
+  </section>
+
+  <section id="step3" class="step">
+    <div class="step3-wrap">
+      <div class="top-brand">
+        <button class="back-btn" onclick="goStep(2)">← 이전</button>
+        <span>100% 사전 예약</span>
+      </div>
+      <div class="step3-hero">
+        <img src="assets/menu-bg.png" alt="그마타로 상담" />
+        <div class="step3-hero-fade"></div>
+      </div>
+      <div class="step3-body">
+        <div class="tag-line">100% 사전 예약 · 실시간 1:1 상담</div>
+        <div class="dialogue">가벼운 맛보기는 여기까지예요.<br/>깊은 매듭은 저와 직접 마주 앉아 풀어요.</div>
+
+        <div class="menu-list">
+          <div class="menu-card" onclick="selectMenu(this, '0. 원포인트 질문 (7,000원)')">
+            <div>
+              <div class="menu-name">0. 원포인트 질문</div>
+              <div class="menu-desc">핵심 질문 1가지 · 가벼운 입문 상담</div>
+            </div>
+            <div class="menu-price">7,000원</div>
+          </div>
+          <div class="menu-card" onclick="selectMenu(this, '1. 한 줄기 숨 (19,000원)')">
+            <div>
+              <div class="menu-name">1. 한 줄기 숨 (息)</div>
+              <div class="menu-desc">막힌 감정과 현재 흐름 정리</div>
+            </div>
+            <div class="menu-price">19,000원</div>
+          </div>
+          <div class="menu-card selected" onclick="selectMenu(this, '2. 그물에 걸리지 않는 마음 (39,000원)')">
+            <div>
+              <div class="menu-name">2. 그물에 걸리지 않는 마음 (解)</div>
+              <div class="menu-desc">재회 · 관계 · 내면 매듭 (첫 시작 특가)</div>
+            </div>
+            <div class="menu-price">39,000원</div>
+          </div>
+          <div class="menu-card" onclick="selectMenu(this, '3. 운명의 새 길 (79,000원)')">
+            <div>
+              <div class="menu-name">3. 운명의 새 길 (通)</div>
+              <div class="menu-desc">인생 전체 좌표 · 사업 · 방향성 종합</div>
+            </div>
+            <div class="menu-price">79,000원</div>
+          </div>
+        </div>
+
+        <button class="primary-btn" onclick="bookNow()">
+          지금 1:1 상담 예약하기 (선입금)
+        </button>
+        <div class="note-text">예약 확정 후 실시간 채팅 또는 전화로 1:1 진행됩니다</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  let selectedMenu = '2. 그물에 걸리지 않는 마음 (39,000원)';
+  function goStep(n, topic) {
+    document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+    document.getElementById('step' + n).classList.add('active');
+    if (topic) document.getElementById('chosen-topic').textContent = topic;
+  }
+  function selectMenu(el, name) {
+    document.querySelectorAll('.menu-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedMenu = name;
+  }
+  function bookNow() {
+    alert('선택하신 [' + selectedMenu + '] 예약 창구(카카오톡/크티)로 연결 준비 중입니다.');
+  }
+</script>
+</body>
+</html>
